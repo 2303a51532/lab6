@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Builder Pattern — Customized Laptop Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>pre{white-space:pre-wrap;word-wrap:break-word}</style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="mb-6">
+      <h1 class="text-3xl font-bold">Builder Pattern — Customized Laptop</h1>
+      <p class="text-sm text-slate-600 mt-1">E‑commerce example: build a <strong>Laptop</strong> step-by-step using a fluent Builder (required + optional fields, price estimate, immutable product).</p>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <h2 class="text-lg font-semibold mb-3">Configure Laptop</h2>
+        <form id="laptopForm" class="space-y-4">
+          <div>
+            <label class="block text-sm">Processor (required)
+              <select id="processor" class="mt-1 w-full rounded-xl border p-2" required>
+                <optgroup label="Intel">
+                  <option value="INTEL_I3">Intel i3</option>
+                  <option value="INTEL_I5">Intel i5</option>
+                  <option value="INTEL_I7">Intel i7</option>
+                  <option value="INTEL_I9">Intel i9</option>
+                </optgroup>
+                <optgroup label="AMD">
+                  <option value="AMD_R5">AMD Ryzen 5</option>
+                  <option value="AMD_R7">AMD Ryzen 7</option>
+                  <option value="AMD_R9">AMD Ryzen 9</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block text-sm">RAM (required)
+              <select id="ram" class="mt-1 w-full rounded-xl border p-2">
+                <option value="8">8 GB</option>
+                <option value="16">16 GB</option>
+                <option value="32">32 GB</option>
+                <option value="64">64 GB</option>
+              </select>
+            </label>
+
+            <label class="block text-sm">Storage (required)
+              <select id="storage" class="mt-1 w-full rounded-xl border p-2">
+                <option value="256">256 GB SSD</option>
+                <option value="512">512 GB SSD</option>
+                <option value="1024">1 TB SSD</option>
+                <option value="2048">2 TB HDD</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="block text-sm">Graphics Card (optional)
+              <select id="graphics" class="mt-1 w-full rounded-xl border p-2">
+                <option value="INTEGRATED">Integrated</option>
+                <option value="GTX1650">NVIDIA GTX 1650</option>
+                <option value="RTX3050">NVIDIA RTX 3050</option>
+                <option value="RTX4070">NVIDIA RTX 4070</option>
+                <option value="RTX4090">NVIDIA RTX 4090</option>
+              </select>
+            </label>
+
+            <label class="block text-sm">Operating System (optional)
+              <select id="os" class="mt-1 w-full rounded-xl border p-2">
+                <option value="WINDOWS">Windows 11</option>
+                <option value="UBUNTU">Ubuntu</option>
+                <option value="NONE">None (DOS)</option>
+              </select>
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-sm">Warranty (optional)
+              <select id="warranty" class="mt-1 w-full rounded-xl border p-2">
+                <option value="1">1 year (standard)</option>
+                <option value="2">2 years</option>
+                <option value="3">3 years</option>
+                <option value="5">5 years</option>
+              </select>
+            </label>
+          </div>
+
+          <div>
+            <h3 class="font-semibold text-sm mb-2">Extras & Accessories (optional)</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+              <label class="inline-flex items-center gap-2"><input id="touchscreen" type="checkbox"/> Touchscreen</label>
+              <label class="inline-flex items-center gap-2"><input id="backlit" type="checkbox"/> Backlit Keyboard</label>
+              <label class="inline-flex items-center gap-2"><input id="fingerprint" type="checkbox"/> Fingerprint Reader</label>
+              <label class="inline-flex items-center gap-2"><input id="extWarranty" type="checkbox"/> Extended Support</label>
+              <label class="inline-flex items-center gap-2"><input id="mouse" type="checkbox"/> Mouse</label>
+              <label class="inline-flex items-center gap-2"><input id="bag" type="checkbox"/> Laptop Bag</label>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button type="button" id="buildBtn" class="px-4 py-2 rounded-2xl bg-slate-900 text-white">Build Laptop</button>
+            <button type="button" id="resetBtn" class="px-4 py-2 rounded-2xl border">Reset</button>
+            <span id="status" class="text-sm text-slate-600"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-5">
+        <h2 class="text-lg font-semibold mb-2">Resulting Object (Immutable)</h2>
+        <pre id="output" class="bg-slate-900 text-slate-100 rounded-xl p-4 min-h-[260px] text-sm overflow-auto"></pre>
+
+        <div class="mt-4">
+          <h3 class="font-semibold">Price Estimate</h3>
+          <div id="price" class="text-sm"></div>
+        </div>
+
+        <details class="mt-4">
+          <summary class="cursor-pointer font-semibold">Show Builder Implementation (JavaScript)</summary>
+          <pre id="codeView" class="bg-slate-100 rounded-xl p-3 text-xs overflow-auto mt-2"></pre>
+        </details>
+      </div>
+    </div>
+
+    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mt-6">
+      <h3 class="font-semibold">Why Builder helps</h3>
+      <p class="text-sm">You can add new optional features (e.g., <code>inCarCharger</code>, <code>premiumPackaging</code>) by adding a fluent setter in <code>LaptopBuilder</code> only. Existing client code doesn't break.</p>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Product: Laptop
+    // -----------------------------
+    class Laptop {
+      constructor(builder) {
+        // required
+        this.processor = builder.processor;
+        this.ramGb = builder.ramGb;
+        this.storageGb = builder.storageGb;
+
+        // optional
+        this.graphics = builder.graphics || 'INTEGRATED';
+        this.operatingSystem = builder.operatingSystem || 'NONE';
+        this.warrantyYears = builder.warrantyYears || 1;
+        this.touchscreen = !!builder.touchscreen;
+        this.backlitKeyboard = !!builder.backlitKeyboard;
+        this.fingerprintReader = !!builder.fingerprintReader;
+        this.extendedSupport = !!builder.extendedSupport;
+        this.accessories = Object.freeze([...(builder.accessories || [])]);
+
+        // metadata
+        this.sku = builder.sku || null;
+
+        // make immutable
+        Object.freeze(this);
+      }
+    }
+
+    // -----------------------------
+    // Builder: LaptopBuilder
+    // -----------------------------
+    class LaptopBuilder {
+      constructor(processor, ramGb, storageGb) {
+        this.processor = processor; // e.g., 'INTEL_I5'
+        this.ramGb = Number(ramGb);
+        this.storageGb = Number(storageGb);
+        this.accessories = [];
+      }
+
+      setGraphics(graphics) { this.graphics = graphics; return this; }
+      setOperatingSystem(os) { this.operatingSystem = os; return this; }
+      setWarrantyYears(years) { this.warrantyYears = Number(years); return this; }
+      enableTouchscreen(flag = true) { this.touchscreen = !!flag; return this; }
+      enableBacklitKeyboard(flag = true) { this.backlitKeyboard = !!flag; return this; }
+      enableFingerprintReader(flag = true) { this.fingerprintReader = !!flag; return this; }
+      enableExtendedSupport(flag = true) { this.extendedSupport = !!flag; return this; }
+      addAccessory(item) { if (item) this.accessories.push(item); return this; }
+      setSKU(sku) { this.sku = sku; return this; }
+
+      validate() {
+        const procs = ['INTEL_I3','INTEL_I5','INTEL_I7','INTEL_I9','AMD_R5','AMD_R7','AMD_R9'];
+        if (!procs.includes(this.processor)) throw new Error('Invalid processor');
+        if (!(this.ramGb >= 4)) throw new Error('RAM must be >= 4GB');
+        if (!(this.storageGb >= 128)) throw new Error('Storage must be >= 128GB');
+      }
+
+      build() {
+        this.validate();
+        return new Laptop(this);
+      }
+    }
+
+    // -----------------------------
+    // Price model (very simplified)
+    // -----------------------------
+    const PRICE = {
+      processor: {
+        INTEL_I3: 20000, INTEL_I5: 35000, INTEL_I7: 55000, INTEL_I9: 90000,
+        AMD_R5: 30000, AMD_R7: 50000, AMD_R9: 85000
+      },
+      ram: {
+        8: 0, 16: 4000, 32: 12000, 64: 25000
+      },
+      storage: {
+        256: 0, 512: 5000, 1024: 10000, 2048: 15000
+      },
+      graphics: {
+        INTEGRATED: 0, GTX1650: 8000, RTX3050: 20000, RTX4070: 80000, RTX4090: 150000
+      },
+      warranty: {
+        1: 0, 2: 3000, 3: 5000, 5: 10000
+      },
+      accessories: {
+        mouse: 700, bag: 1500, docking: 6000, extSSD: 8000
+      },
+      extras: {
+        touchscreen: 8000, backlit: 1500, fingerprint: 800, extendedSupport: 5000
+      }
+    };
+
+    function estimatePrice(laptop) {
+      const p = PRICE.processor[laptop.processor] || 0;
+      const r = PRICE.ram[laptop.ramGb] || 0;
+      const s = PRICE.storage[laptop.storageGb] || 0;
+      const g = PRICE.graphics[laptop.graphics] || 0;
+      const w = PRICE.warranty[laptop.warrantyYears] || 0;
+
+      let accessoriesTotal = 0;
+      laptop.accessories.forEach(a => { accessoriesTotal += (PRICE.accessories[a] || 0); });
+
+      let extrasTotal = 0;
+      if (laptop.touchscreen) extrasTotal += PRICE.extras.touchscreen;
+      if (laptop.backlitKeyboard) extrasTotal += PRICE.extras.backlit;
+      if (laptop.fingerprintReader) extrasTotal += PRICE.extras.fingerprint;
+      if (laptop.extendedSupport) extrasTotal += PRICE.extras.extendedSupport;
+
+      const subtotal = p + r + s + g + w + accessoriesTotal + extrasTotal;
+      const tax = Math.round(subtotal * 0.18); // 18% GST
+      const total = subtotal + tax;
+      return {subtotal, tax, total};
+    }
+
+    // -----------------------------
+    // UI Wiring
+    // -----------------------------
+    const $ = (s) => document.querySelector(s);
+    const out = $('#output');
+    const priceBox = $('#price');
+    const codeView = $('#codeView');
+
+    codeView.textContent = `${Laptop.toString()}\n\n${LaptopBuilder.toString()}`;
+
+    function buildFromForm() {
+      const processor = $('#processor').value;
+      const ram = $('#ram').value;
+      const storage = $('#storage').value;
+      const graphics = $('#graphics').value;
+      const os = $('#os').value;
+      const warranty = $('#warranty').value;
+
+      const touchscreen = $('#touchscreen').checked;
+      const backlit = $('#backlit').checked;
+      const fingerprint = $('#fingerprint').checked;
+      const extSupport = $('#extWarranty').checked;
+      const mouse = $('#mouse').checked;
+      const bag = $('#bag').checked;
+
+      const builder = new LaptopBuilder(processor, ram, storage)
+        .setGraphics(graphics)
+        .setOperatingSystem(os)
+        .setWarrantyYears(warranty)
+        .enableTouchscreen(touchscreen)
+        .enableBacklitKeyboard(backlit)
+        .enableFingerprintReader(fingerprint)
+        .enableExtendedSupport(extSupport);
+
+      if (mouse) builder.addAccessory('mouse');
+      if (bag) builder.addAccessory('bag');
+
+      const laptop = builder.build();
+      out.textContent = JSON.stringify(laptop, null, 2);
+
+      const price = estimatePrice(laptop);
+      priceBox.innerHTML = `Subtotal: <strong>₹${price.subtotal.toLocaleString()}</strong> — Tax(18%): <strong>₹${price.tax.toLocaleString()}</strong> — <span class="text-lg font-semibold">Total: ₹${price.total.toLocaleString()}</span>`;
+
+      return laptop;
+    }
+
+    $('#buildBtn').addEventListener('click', ()=>{
+      try{
+        buildFromForm();
+        $('#status').textContent = 'Built successfully ✅';
+        setTimeout(()=> $('#status').textContent = '', 2000);
+      }catch(e){
+        $('#status').textContent = e.message;
+      }
+    });
+
+    $('#resetBtn').addEventListener('click', ()=>{
+      $('#laptopForm').reset(); out.textContent=''; priceBox.textContent=''; $('#status').textContent='';
+    });
+
+    // Demo programmatic builds in console
+    (function demo(){
+      const gaming = new LaptopBuilder('INTEL_I9', 32, 1024)
+        .setGraphics('RTX4090')
+        .setOperatingSystem('WINDOWS')
+        .setWarrantyYears(3)
+        .enableBacklitKeyboard()
+        .addAccessory('mouse')
+        .addAccessory('bag')
+        .build();
+
+      const office = new LaptopBuilder('INTEL_I5', 16, 512)
+        .setGraphics('INTEGRATED')
+        .setOperatingSystem('UBUNTU')
+        .setWarrantyYears(1)
+        .enableFingerprintReader()
+        .build();
+
+      console.log('Demo Gaming Laptop', gaming);
+      console.log('Demo Office Laptop', office);
+    })();
+  </script>
+</body>
+</html>
